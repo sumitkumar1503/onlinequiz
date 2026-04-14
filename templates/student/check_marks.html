@@ -51,6 +51,14 @@
       {% endfor %}
     </table>
   </div>
+  
+  {% if show_wrong_button %}
+  <div class="text-center">
+    <a href="{% url 'view-exam-wrong-questions' course_id result_id %}" class="btn btn-warning btn-lg" style="margin-top:20px;">
+      <span class="glyphicon glyphicon-list-alt"></span> 查看本次错题
+    </a>
+  </div>
+  {% endif %}
 </div>
 
 <br><br><br><br><br><br>

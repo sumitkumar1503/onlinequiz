@@ -15,4 +15,12 @@ path('calculate-marks', views.calculate_marks_view,name='calculate-marks'),
 path('view-result', views.view_result_view,name='view-result'),
 path('check-marks/<int:pk>', views.check_marks_view,name='check-marks'),
 path('student-marks', views.student_marks_view,name='student-marks'),
+
+path('view-exam-wrong-questions/<int:course_id>/<int:result_id>', views.view_exam_wrong_questions_view,name='view-exam-wrong-questions'),
+path('add-to-error-book/<int:course_id>/<int:result_id>', views.add_to_error_book_view,name='add-to-error-book'),
+path('error-book-dashboard', views.error_book_dashboard_view,name='error-book-dashboard'),
+
+path('start-review-all', views.start_review_wrong_questions_view,name='start-review-all'),
+path('start-review/<int:course_id>', views.start_review_wrong_questions_view,name='start-review'),
+path('submit-review', views.submit_review_view,name='submit-review'),
 ]
