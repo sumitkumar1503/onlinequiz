@@ -19,6 +19,10 @@
     .row {
       margin: 100px;
     }
+    
+    .action-btn {
+      margin: 5px;
+    }
   </style>
 </head>
 <br><br>
@@ -34,6 +38,7 @@
           <th>Exam Name</th>
           
           <th>View Marks</th>
+          <th>查看错题</th>
         </tr>
       </thead>
       {% for t in courses %}
@@ -42,6 +47,7 @@
         <td> {{t.course_name}}</td>
         
         <td><a class="btn btn-danger btn-xs" href="{% url 'check-marks' t.id  %}"><span class="glyphicon glyphicon-eye-open"></span></a></td>
+        <td><a class="btn btn-warning btn-xs" href="{% url 'view-exam-wrong-questions' %}"><span class="glyphicon glyphicon-remove"></span> 查看本次错题</a></td>
       </tr>
       {% endfor %}
     </table>

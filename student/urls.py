@@ -15,4 +15,7 @@ path('calculate-marks', views.calculate_marks_view,name='calculate-marks'),
 path('view-result', views.view_result_view,name='view-result'),
 path('check-marks/<int:pk>', views.check_marks_view,name='check-marks'),
 path('student-marks', views.student_marks_view,name='student-marks'),
+path('view-exam-wrong-questions', views.view_exam_wrong_questions, name='view-exam-wrong-questions'),
+path('add-to-wrongbook', views.add_to_wrongbook, name='add-to-wrongbook'),
+path('wrongbook', views.wrongbook_view, name='wrongbook'),
 ]
