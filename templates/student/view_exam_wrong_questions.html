@@ -1,0 +1,140 @@
+{% extends 'student/studentbase.html' %}
+{% block content %}
+{%load static%}
+
+<head>
+  <link href="//netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="//netdna.bootstrapcdn.com/bootstrap/3.0.0/js/bootstrap.min.js"></script>
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+
+  <style media="screen">
+    a:link {
+      text-decoration: none;
+    }
+
+    h6 {
+      text-align: center;
+    }
+
+    .row {
+      margin: 100px;
+    }
+    
+    .wrong-answer {
+      color: #d9534f;
+      font-weight: bold;
+    }
+    
+    .correct-answer {
+      color: #5cb85c;
+      font-weight: bold;
+    }
+    
+    .question-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .option-label {
+      display: block;
+      padding: 8px 15px;
+      margin: 5px 0;
+      border-radius: 4px;
+      background: #f5f5f5;
+    }
+    
+    .option-wrong {
+      background: #f2dede;
+      border: 1px solid #ebccd1;
+    }
+    
+    .option-correct {
+      background: #dff0d8;
+      border: 1px solid #d6e9c6;
+    }
+  </style>
+</head>
+<br><br>
+<div class="container">
+  <div class="panel panel-primary">
+    <div class="panel-heading">
+      <h6 class="panel-title">本次考试错题 - {{ course.course_name }}</h6>
+    </div>
+  </div>
+  
+  {% if wrong_questions %}
+    {% for item in wrong_questions %}
+    <div class="question-card">
+      <h4 class="text-info">第{{ item.question_index }}题. {{ item.question.question }}</h4>
+      <h5 style="text-align: right;">[分值: {{ item.question.marks }}分]</h5>
+      
+      <div class="options">
+        <label class="option-label {% if item.student_answer == 'Option1' %}option-wrong{% endif %} {% if item.question.answer == 'Option1' %}option-correct{% endif %}">
+          A. {{ item.question.option1 }}
+          {% if item.student_answer == 'Option1' %}
+            <span class="wrong-answer">（你的答案 - 错误）</span>
+          {% endif %}
+          {% if item.question.answer == 'Option1' %}
+            <span class="correct-answer">（正确答案）</span>
+          {% endif %}
+        </label>
+        
+        <label class="option-label {% if item.student_answer == 'Option2' %}option-wrong{% endif %} {% if item.question.answer == 'Option2' %}option-correct{% endif %}">
+          B. {{ item.question.option2 }}
+          {% if item.student_answer == 'Option2' %}
+            <span class="wrong-answer">（你的答案 - 错误）</span>
+          {% endif %}
+          {% if item.question.answer == 'Option2' %}
+            <span class="correct-answer">（正确答案）</span>
+          {% endif %}
+        </label>
+        
+        <label class="option-label {% if item.student_answer == 'Option3' %}option-wrong{% endif %} {% if item.question.answer == 'Option3' %}option-correct{% endif %}">
+          C. {{ item.question.option3 }}
+          {% if item.student_answer == 'Option3' %}
+            <span class="wrong-answer">（你的答案 - 错误）</span>
+          {% endif %}
+          {% if item.question.answer == 'Option3' %}
+            <span class="correct-answer">（正确答案）</span>
+          {% endif %}
+        </label>
+        
+        <label class="option-label {% if item.student_answer == 'Option4' %}option-wrong{% endif %} {% if item.question.answer == 'Option4' %}option-correct{% endif %}">
+          D. {{ item.question.option4 }}
+          {% if item.student_answer == 'Option4' %}
+            <span class="wrong-answer">（你的答案 - 错误）</span>
+          {% endif %}
+          {% if item.question.answer == 'Option4' %}
+            <span class="correct-answer">（正确答案）</span>
+          {% endif %}
+        </label>
+      </div>
+      
+      {% if not item.student_answer %}
+        <p class="text-warning"><strong>提示：此题未作答</strong></p>
+      {% endif %}
+    </div>
+    {% endfor %}
+    
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="{% url 'add-to-wrongbook' %}" class="btn btn-success btn-lg">
+        <span class="glyphicon glyphicon-plus"></span> 加入错题本
+      </a>
+      <a href="{% url 'view-result' %}" class="btn btn-default btn-lg">
+        返回成绩列表
+      </a>
+    </div>
+  {% else %}
+    <div class="alert alert-success" style="text-align: center;">
+      <h4>恭喜！本次考试没有错题！</h4>
+      <a href="{% url 'view-result' %}" class="btn btn-primary">返回成绩列表</a>
+    </div>
+  {% endif %}
+</div>
+
+<br><br><br><br><br><br>
+{% endblock content %}

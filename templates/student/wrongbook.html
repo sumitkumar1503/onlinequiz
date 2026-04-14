@@ -1,0 +1,222 @@
+{% extends 'student/studentbase.html' %}
+{% block content %}
+{%load static%}
+
+<head>
+  <link href="//netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="//netdna.bootstrapcdn.com/bootstrap/3.0.0/js/bootstrap.min.js"></script>
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style media="screen">
+    a:link {
+      text-decoration: none;
+    }
+
+    h6 {
+      text-align: center;
+    }
+
+    .row {
+      margin: 100px;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .stat-card h2 {
+      font-size: 48px;
+      margin: 0;
+    }
+    
+    .stat-card p {
+      font-size: 18px;
+      margin: 10px 0 0 0;
+    }
+    
+    .course-stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .course-stat-item:last-child {
+      border-bottom: none;
+    }
+    
+    .question-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .correct-answer {
+      color: #5cb85c;
+      font-weight: bold;
+    }
+    
+    .wrong-answer {
+      color: #d9534f;
+      font-weight: bold;
+    }
+    
+    .option-label {
+      display: block;
+      padding: 8px 15px;
+      margin: 5px 0;
+      border-radius: 4px;
+      background: #f5f5f5;
+    }
+    
+    .option-correct {
+      background: #dff0d8;
+      border: 1px solid #d6e9c6;
+    }
+  </style>
+</head>
+<br><br>
+<div class="container">
+  <div class="panel panel-primary">
+    <div class="panel-heading">
+      <h6 class="panel-title">我的错题本</h6>
+    </div>
+  </div>
+  
+  <div class="row">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <h2>{{ total_count }}</h2>
+        <p>累计收集错题</p>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h4>按课程分类统计</h4>
+        </div>
+        <div class="panel-body">
+          {% if course_stats %}
+            <canvas id="courseChart" width="400" height="200"></canvas>
+            <hr>
+            <div class="course-list">
+              {% for course_name, count in course_stats.items %}
+              <div class="course-stat-item">
+                <span><strong>{{ course_name }}</strong></span>
+                <span class="badge badge-primary">{{ count }} 道错题</span>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted" style="text-align: center;">暂无错题记录</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="panel panel-default" style="margin-top: 30px;">
+    <div class="panel-heading">
+      <h4>最近添加的错题</h4>
+    </div>
+    <div class="panel-body">
+      {% if recent_wrong_questions %}
+        {% for wq in recent_wrong_questions %}
+        <div class="question-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 class="text-info">{{ wq.question.question }}</h4>
+            <span class="label label-info">{{ wq.course.course_name }}</span>
+          </div>
+          <h5 style="text-align: right;">[分值: {{ wq.question.marks }}分]</h5>
+          <p class="text-muted">添加时间: {{ wq.created_at|date:"Y-m-d H:i" }}</p>
+          
+          <div class="options">
+            <label class="option-label {% if wq.question.answer == 'Option1' %}option-correct{% endif %}">
+              A. {{ wq.question.option1 }}
+              {% if wq.question.answer == 'Option1' %}
+                <span class="correct-answer">（正确答案）</span>
+              {% endif %}
+            </label>
+            
+            <label class="option-label {% if wq.question.answer == 'Option2' %}option-correct{% endif %}">
+              B. {{ wq.question.option2 }}
+              {% if wq.question.answer == 'Option2' %}
+                <span class="correct-answer">（正确答案）</span>
+              {% endif %}
+            </label>
+            
+            <label class="option-label {% if wq.question.answer == 'Option3' %}option-correct{% endif %}">
+              C. {{ wq.question.option3 }}
+              {% if wq.question.answer == 'Option3' %}
+                <span class="correct-answer">（正确答案）</span>
+              {% endif %}
+            </label>
+            
+            <label class="option-label {% if wq.question.answer == 'Option4' %}option-correct{% endif %}">
+              D. {{ wq.question.option4 }}
+              {% if wq.question.answer == 'Option4' %}
+                <span class="correct-answer">（正确答案）</span>
+              {% endif %}
+            </label>
+          </div>
+          
+          <p>
+            <span class="wrong-answer">你的答案: {{ wq.student_answer|default:"未作答" }}</span>
+          </p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-info" style="text-align: center;">
+          <h4>错题本为空</h4>
+          <p>完成考试后，可以将错题加入错题本进行复习</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  {% if course_stats %}
+  var ctx = document.getElementById('courseChart').getContext('2d');
+  var courseChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: [{% for course_name in course_stats.keys %}'{{ course_name }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+      datasets: [{
+        data: [{% for count in course_stats.values %}{{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        backgroundColor: [
+          '#FF6384',
+          '#36A2EB',
+          '#FFCE56',
+          '#4BC0C0',
+          '#9966FF',
+          '#FF9F40',
+          '#FF6384',
+          '#C9CBCF'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+        }
+      }
+    }
+  });
+  {% endif %}
+</script>
+
+<br><br><br><br><br><br>
+{% endblock content %}
