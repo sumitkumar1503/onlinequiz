@@ -1,0 +1,121 @@
+{% extends 'student/studentbase.html' %}
+{% block content %}
+{%load static%}
+
+<head>
+  <link href="//netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="//netdna.bootstrapcdn.com/bootstrap/3.0.0/js/bootstrap.min.js"></script>
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+
+  <style media="screen">
+    a:link {
+      text-decoration: none;
+    }
+
+    .question-card {
+      margin-bottom: 25px;
+      padding: 20px;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .option-label {
+      display: block;
+      padding: 10px 15px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-label:hover {
+      background-color: #f5f5f5;
+      border-color: #5bc0de;
+    }
+
+    .option-label input {
+      margin-right: 10px;
+    }
+
+    .sticky-submit {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1000;
+    }
+  </style>
+</head>
+
+<div class="container" style="margin-top:50px;margin-bottom:100px;">
+  
+  <div class="row">
+    <div class="col-md-12">
+      <h2 style="text-align:center;margin-bottom:30px;">
+        <span class="glyphicon glyphicon-pencil"></span> {{title}}
+        <small class="text-muted">(共{{wrong_questions|length}}题)</small>
+      </h2>
+    </div>
+  </div>
+
+  {% if wrong_questions %}
+  <form method="POST" action="{% url 'submit-review' %}">
+    {% csrf_token %}
+    <input type="hidden" name="course_id" value="{{course_id}}">
+    
+    {% for wq in wrong_questions %}
+    <div class="question-card">
+      <h4>
+        <span class="badge badge-primary">第{{forloop.counter}}题</span>
+        <span class="label label-info pull-right">分值: {{wq.question.marks}}分</span>
+      </h4>
+      <p style="font-size:16px;margin-top:15px;margin-bottom:20px;">{{wq.question.question}}</p>
+      
+      <div class="options">
+        <label class="option-label">
+          <input type="radio" name="question_{{wq.question.id}}" value="Option1" required>
+          A. {{wq.question.option1}}
+        </label>
+        <label class="option-label">
+          <input type="radio" name="question_{{wq.question.id}}" value="Option2" required>
+          B. {{wq.question.option2}}
+        </label>
+        <label class="option-label">
+          <input type="radio" name="question_{{wq.question.id}}" value="Option3" required>
+          C. {{wq.question.option3}}
+        </label>
+        <label class="option-label">
+          <input type="radio" name="question_{{wq.question.id}}" value="Option4" required>
+          D. {{wq.question.option4}}
+        </label>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="text-center">
+      <button type="submit" class="btn btn-success btn-lg">
+        <span class="glyphicon glyphicon-check"></span> 提交并查看结果
+      </button>
+      <a href="{% url 'error-book-dashboard' %}" class="btn btn-default btn-lg" style="margin-left:10px;">
+        返回错题本
+      </a>
+    </div>
+  </form>
+
+  {% else %}
+    <div class="alert alert-success text-center" style="margin-top:50px;">
+      <span class="glyphicon glyphicon-ok" style="font-size:50px;"></span>
+      <h3>太棒了！你还没有收集任何错题</h3>
+      <p style="margin-top:20px;">完成考试后可以将错题加入错题本再来重做哦</p>
+      <a href="{% url 'student-exam' %}" class="btn btn-primary btn-lg" style="margin-top:20px;">
+        去参加考试
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+
+<br><br>
+{% endblock content %}

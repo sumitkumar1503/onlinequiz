@@ -1,0 +1,137 @@
+{% extends 'student/studentbase.html' %}
+{% block content %}
+{%load static%}
+
+<head>
+  <link href="//netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="//netdna.bootstrapcdn.com/bootstrap/3.0.0/js/bootstrap.min.js"></script>
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+
+  <style media="screen">
+    a:link {
+      text-decoration: none;
+    }
+
+    h6 {
+      text-align: center;
+    }
+
+    .stat-card {
+      padding: 30px;
+      border-radius: 10px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .stat-card h1 {
+      font-size: 50px;
+      font-weight: bold;
+    }
+
+    .course-item {
+      padding: 10px 15px;
+      border-left: 4px solid #5bc0de;
+      margin-bottom: 10px;
+      background-color: #f9f9f9;
+    }
+
+    .question-item {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<br><br>
+<div class="container">
+  
+  <h2 style="text-align:center;margin-bottom:30px;">
+    <span class="glyphicon glyphicon-book"></span> 我的错题本
+  </h2>
+
+  <div class="row">
+    
+    <div class="col-md-4">
+      <div class="stat-card" style="background-color:#d9534f;">
+        <center>
+          <span class="glyphicon glyphicon-exclamation-sign" style="font-size:50px;"></span>
+          <h1>{{total_wrong}}</h1>
+          <h4>累计错题总数</h4>
+          {% if total_wrong > 0 %}
+          <a href="{% url 'start-review-all' %}" class="btn btn-warning btn-lg" style="margin-top:15px;">
+            <span class="glyphicon glyphicon-pencil"></span> 全部重做
+          </a>
+          {% endif %}
+        </center>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="panel panel-info">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-stats"></span> 按课程分类错题统计
+          </h3>
+        </div>
+        <div class="panel-body">
+          {% if wrong_by_course %}
+            {% for item in wrong_by_course %}
+            <div class="course-item">
+              <a href="{% url 'start-review' item.exam__id %}" class="btn btn-xs btn-primary pull-right" style="margin-left:10px;">
+                <span class="glyphicon glyphicon-pencil"></span> 重做
+              </a>
+              <span class="badge pull-right">{{item.count}} 题</span>
+              <strong>{{item.exam__course_name}}</strong>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-center text-muted">暂无错题统计数据</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12">
+      <div class="panel panel-warning">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            <span class="glyphicon glyphicon-time"></span> 最近添加的错题
+          </h3>
+        </div>
+        <div class="panel-body">
+          {% if recent_wrong %}
+            {% for item in recent_wrong %}
+            <div class="question-item">
+              <div class="row">
+                <div class="col-md-10">
+                  <p style="font-size:16px;">
+                    <span class="badge">课程: {{item.exam.course_name}}</span>
+                    {{item.question.question|truncatechars:80}}
+                  </p>
+                  <small class="text-muted">
+                    添加时间: {{item.added_date|date:"Y-m-d H:i"}}
+                  </small>
+                </div>
+                <div class="col-md-2 text-right">
+                  <span class="label label-danger">分值: {{item.question.marks}}分</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="alert alert-success text-center">
+              <span class="glyphicon glyphicon-ok"></span>
+              <h4>太棒了！你还没有收集任何错题</h4>
+              <p>完成考试后可以在成绩页面将错题加入错题本</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<br><br><br><br><br><br>
+{% endblock content %}

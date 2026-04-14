@@ -1,0 +1,127 @@
+{% extends 'student/studentbase.html' %}
+{% block content %}
+{%load static%}
+
+<head>
+  <link href="//netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="//netdna.bootstrapcdn.com/bootstrap/3.0.0/js/bootstrap.min.js"></script>
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+
+  <style media="screen">
+    a:link {
+      text-decoration: none;
+    }
+
+    .result-card {
+      padding: 40px;
+      border-radius: 15px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .question-result {
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+    }
+
+    .correct-bg {
+      background-color: #dff0d8;
+      border-left: 5px solid #5cb85c;
+    }
+
+    .wrong-bg {
+      background-color: #f2dede;
+      border-left: 5px solid #d9534f;
+    }
+
+    .correct-text {
+      color: #5cb85c;
+      font-weight: bold;
+    }
+
+    .wrong-text {
+      color: #d9534f;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<div class="container" style="margin-top:50px;margin-bottom:100px;">
+  
+  <div class="result-card {% if correct_count == total_count %}alert-success{% else %}alert-info{% endif %}">
+    <h1>
+      <span class="glyphicon {% if correct_count == total_count %}glyphicon-trophy{% else %}glyphicon-stats{% endif %}"></span>
+    </h1>
+    <h2>重做结果统计</h2>
+    <h1 style="font-size:60px;margin:20px 0;">
+      <span style="color:#5cb85c;">{{correct_count}}</span>
+      <small style="color:#999;"> / {{total_count}}</small>
+    </h1>
+    <p class="lead">
+      {% widthratio correct_count total_count 100 as percentage %}
+      正确率: {{percentage}}%
+    </p>
+  </div>
+
+  <h3 style="margin-bottom:25px;">
+    <span class="glyphicon glyphicon-list-alt"></span> 答题详情
+  </h3>
+
+  {% for item in review_results %}
+  <div class="question-result {% if item.is_correct %}correct-bg{% else %}wrong-bg{% endif %}">
+    <div class="row">
+      <div class="col-md-9">
+        <h4>
+          {% if item.is_correct %}
+          <span class="glyphicon glyphicon-ok-circle correct-text"></span>
+          {% else %}
+          <span class="glyphicon glyphicon-remove-circle wrong-text"></span>
+          {% endif %}
+          第{{forloop.counter}}题: {{item.question.question|truncatechars:60}}
+        </h4>
+        
+        <p style="margin-top:10px;">
+          你的答案: 
+          <span class="{% if item.is_correct %}correct-text{% else %}wrong-text{% endif %}">
+            {{item.selected_answer|default:"未作答"}}
+          </span>
+        </p>
+        
+        {% if not item.is_correct %}
+        <p>
+          正确答案: 
+          <span class="correct-text">{{item.question.answer}}</span>
+        </p>
+        {% endif %}
+      </div>
+      <div class="col-md-3 text-right">
+        {% if item.is_correct %}
+        <span class="label label-success">答对了！</span>
+        {% else %}
+        <span class="label label-danger">还需加强</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="text-center" style="margin-top:40px;">
+    {% if course_id and course_id > 0 %}
+    <a href="{% url 'start-review' course_id %}" class="btn btn-primary btn-lg">
+      <span class="glyphicon glyphicon-repeat"></span> 重做本课程错题
+    </a>
+    {% else %}
+    <a href="{% url 'start-review-all' %}" class="btn btn-primary btn-lg">
+      <span class="glyphicon glyphicon-repeat"></span> 全部重做一遍
+    </a>
+    {% endif %}
+    <a href="{% url 'error-book-dashboard' %}" class="btn btn-default btn-lg" style="margin-left:10px;">
+      <span class="glyphicon glyphicon-book"></span> 返回错题本
+    </a>
+  </div>
+
+</div>
+
+<br><br>
+{% endblock content %}

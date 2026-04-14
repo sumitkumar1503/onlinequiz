@@ -1,0 +1,113 @@
+{% extends 'student/studentbase.html' %}
+{% block content %}
+{%load static%}
+
+<head>
+  <link href="//netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+  <script src="//netdna.bootstrapcdn.com/bootstrap/3.0.0/js/bootstrap.min.js"></script>
+  <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+
+  <style media="screen">
+    a:link {
+      text-decoration: none;
+    }
+
+    h6 {
+      text-align: center;
+    }
+
+    .question-card {
+      margin-bottom: 20px;
+      padding: 20px;
+      background-color: #f9f9f9;
+      border-left: 4px solid #d9534f;
+    }
+
+    .wrong-answer {
+      color: #d9534f;
+      font-weight: bold;
+    }
+
+    .correct-answer {
+      color: #5cb85c;
+      font-weight: bold;
+    }
+
+    .marks-badge {
+      float: right;
+      background-color: #5bc0de;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<br><br>
+<div class="container">
+  <div class="panel panel-primary">
+    <div class="panel-heading">
+      <h6 class="panel-title">{{course.course_name}} - 本次考试错题详情</h6>
+    </div>
+    <div class="panel-body">
+      
+      {% if wrong_questions %}
+        {% for item in wrong_questions %}
+        <div class="question-card">
+          <h4>
+            <span class="badge">第{{forloop.counter}}题</span>
+            <span class="marks-badge">分值: {{item.question.marks}}分</span>
+          </h4>
+          <p style="font-size:16px;margin-top:10px;">{{item.question.question}}</p>
+          
+          <div class="row" style="margin-top:15px;">
+            <div class="col-md-6">
+              <p>A. {{item.question.option1}}</p>
+              <p>B. {{item.question.option2}}</p>
+              <p>C. {{item.question.option3}}</p>
+              <p>D. {{item.question.option4}}</p>
+            </div>
+          </div>
+          
+          <div style="margin-top:15px;padding:10px;background-color:#fdf7f7;border-radius:5px;">
+            <p class="wrong-answer">
+              <span class="glyphicon glyphicon-remove-circle"></span>
+              你的答案: {{item.selected_answer}} (错误)
+            </p>
+          </div>
+          
+          <div style="margin-top:10px;padding:10px;background-color:#f0f9f0;border-radius:5px;">
+            <p class="correct-answer">
+              <span class="glyphicon glyphicon-ok-circle"></span>
+              正确答案: {{item.question.answer}}
+            </p>
+          </div>
+        </div>
+        {% endfor %}
+        
+        <div class="text-center" style="margin-top:30px;">
+          <a href="{% url 'add-to-error-book' course.id result_id %}" class="btn btn-success btn-lg">
+            <span class="glyphicon glyphicon-bookmark"></span> 一键加入错题本
+          </a>
+          <a href="{% url 'check-marks' course.id %}" class="btn btn-default btn-lg" style="margin-left:10px;">
+            返回成绩页面
+          </a>
+        </div>
+        
+      {% else %}
+        <div class="alert alert-success text-center">
+          <span class="glyphicon glyphicon-ok"></span>
+          <h4>恭喜！本次考试全部答对，没有错题！</h4>
+        </div>
+        <div class="text-center">
+          <a href="{% url 'check-marks' course.id %}" class="btn btn-default btn-lg">
+            返回成绩页面
+          </a>
+        </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</div>
+
+<br><br><br><br><br><br>
+{% endblock content %}
